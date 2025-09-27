@@ -1,0 +1,10 @@
+{
+    "spreadsheet_id": "",
+    "sheet_name": "Sales",
+    "email_recipients": ["subashs2573@gmail.com"],
+    "company_name": "Retail POS System",
+    "currency": "$",
+    "days_to_analyze": 7,
+    "chart_enabled": true,
+    "include_product_images": false
+}

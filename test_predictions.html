@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test AI Predictions</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1 {
+            color: #2c3e50;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        pre {
+            background-color: #f8f9fa;
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+        .error {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        .success {
+            color: #27ae60;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>Test AI Predictions</h1>
+    
+    <div>
+        <h2>Test Default Predictions</h2>
+        <button id="testDefault">Test Default Predictions</button>
+        <div id="defaultResult"></div>
+    </div>
+    
+    <div>
+        <h2>Test Custom Predictions</h2>
+        <label for="startDate">Start Date:</label>
+        <input type="date" id="startDate" value="2025-05-28">
+        
+        <label for="endDate">End Date:</label>
+        <input type="date" id="endDate" value="2025-06-01">
+        
+        <button id="testCustom">Test Custom Predictions</button>
+        <div id="customResult"></div>
+    </div>
+
+    <script>
+        document.getElementById('testDefault').addEventListener('click', function() {
+            const resultDiv = document.getElementById('defaultResult');
+            resultDiv.innerHTML = '<p>Loading predictions...</p>';
+            
+            fetch('Retail-POS-system/salesperson/get_predictions.php')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! Status: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    resultDiv.innerHTML = '<p class="success">Success! Received valid prediction data:</p>';
+                    resultDiv.innerHTML += `<p>Total predictions: ${data.predictions.length}</p>`;
+                    resultDiv.innerHTML += `<p>Date range: ${data.metadata.date_range}</p>`;
+                    resultDiv.innerHTML += `<p>Total predicted sales: $${data.summary.total_predicted_sales}</p>`;
+                    resultDiv.innerHTML += '<pre>' + JSON.stringify(data, null, 2).substring(0, 500) + '...</pre>';
+                })
+                .catch(error => {
+                    resultDiv.innerHTML = `<p class="error">Error: ${error.message}</p>`;
+                    console.error('Error:', error);
+                });
+        });
+        
+        document.getElementById('testCustom').addEventListener('click', function() {
+            const resultDiv = document.getElementById('customResult');
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            
+            resultDiv.innerHTML = '<p>Loading custom predictions...</p>';
+            
+            fetch(`Retail-POS-system/salesperson/get_custom_prediction.php?start=${startDate}&end=${endDate}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! Status: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    resultDiv.innerHTML = '<p class="success">Success! Received valid custom prediction data:</p>';
+                    resultDiv.innerHTML += `<p>Total predictions: ${data.predictions.length}</p>`;
+                    resultDiv.innerHTML += `<p>Date range: ${data.metadata.date_range}</p>`;
+                    resultDiv.innerHTML += `<p>Total predicted sales: $${data.summary.total_predicted_sales}</p>`;
+                    resultDiv.innerHTML += '<pre>' + JSON.stringify(data, null, 2).substring(0, 500) + '...</pre>';
+                })
+                .catch(error => {
+                    resultDiv.innerHTML = `<p class="error">Error: ${error.message}</p>`;
+                    console.error('Error:', error);
+                });
+        });
+    </script>
+</body>
+</html>
